@@ -47,6 +47,24 @@
     footer{padding:30px 0;color:var(--muted);font-size:.9rem;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
     @media(max-width:700px){.links{gap:13px;font-size:.8rem}.about-grid,.cards{grid-template-columns:1fr}.hero{min-height:70vh}.wrap{width:min(100% - 30px,1080px)}}
     @media(max-width:420px){.links a:nth-child(2){display:none}.brand{font-size:1.05rem}}
+
+    body{overflow-x:hidden;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px),radial-gradient(ellipse at 75% 5%,rgba(227,38,54,.16),transparent 34%);background-size:52px 52px,52px 52px,auto;background-position:center top}
+    header{transition:background .3s,border-color .3s}
+    .brand{transition:letter-spacing .3s}.brand:hover{letter-spacing:.34em}
+    .hero{isolation:isolate}.hero:before{content:"";position:absolute;width:min(54vw,560px);aspect-ratio:1;border:1px solid rgba(227,38,54,.18);border-radius:50%;right:-8%;top:50%;transform:translateY(-50%);z-index:-1;box-shadow:0 0 90px rgba(227,38,54,.24),inset 0 0 70px rgba(227,38,54,.06);animation:orbit 18s linear infinite}
+    .hero:after{content:"";position:absolute;width:12px;height:12px;border-radius:50%;background:#ff6573;right:16%;top:23%;box-shadow:0 0 22px #e32636;animation:float 5s ease-in-out infinite}
+    .eyebrow{animation:fadeUp .8s both}h1{animation:fadeUp .9s .12s both}.intro{animation:fadeUp .9s .24s both}.actions{animation:fadeUp .9s .36s both}
+    .btn,.tag,.brand{transition:all .25s}.btn.primary{box-shadow:0 8px 28px rgba(227,38,54,.18)}.btn:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(227,38,54,.2)}
+    .panel,.card{backdrop-filter:blur(12px);transition:transform .35s,border-color .35s,box-shadow .35s}.panel:hover{border-color:rgba(255,255,255,.2);box-shadow:0 18px 50px rgba(0,0,0,.18)}.card:hover{box-shadow:0 18px 50px rgba(0,0,0,.25)}
+    .tag:hover{color:white;border-color:var(--accent);background:rgba(227,38,54,.1);transform:translateY(-3px)}
+    .reveal{opacity:0;transform:translateY(28px);transition:opacity .75s ease,transform .75s cubic-bezier(.2,.7,.2,1)}.reveal.visible{opacity:1;transform:translateY(0)}
+    footer a{transition:color .2s}footer a:hover{color:white}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes orbit{to{transform:translateY(-50%) rotate(360deg)}}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(18px)}}
+    @media(max-width:700px){.hero:before{width:76vw;right:-24%;opacity:.65}.hero:after{right:10%;top:18%}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
+
   </style>
 </head>
 <body>
@@ -59,15 +77,24 @@
       <p class="intro">A student exploring technology, programming, and creative ideas. This is my space to share what I learn and the projects I work on.</p>
       <div class="actions"><a class="btn primary" href="#about">About me</a></div>
     </div>
-    <section id="about"><div class="wrap"><div class="section-head"><small>01 /</small><h2>About</h2></div>
+    <section id="about" class="reveal"><div class="wrap"><div class="section-head"><small>01 /</small><h2>About</h2></div>
       <div class="about-grid"><div class="panel"><p>I'm Arash, a student interested in technology and creativity. I enjoy learning programming and turning ideas into projects. ARH is my personal corner on the web.</p></div>
       <div class="panel facts"><div class="fact"><span>Name</span><strong>Arash Bazaz</strong></div><div class="fact"><span>Focus</span><strong>Technology</strong></div><div class="fact"><span>Learning</span><strong>Python</strong></div></div></div>
     </div></section>
-    <section id="interests"><div class="wrap"><div class="section-head"><small>02 /</small><h2>Interests</h2></div>
+    <section id="interests" class="reveal"><div class="wrap"><div class="section-head"><small>02 /</small><h2>Interests</h2></div>
       <div class="panel"><p>Areas I enjoy exploring and learning more about.</p><div class="tags"><span class="tag">Programming</span><span class="tag">Technology</span><span class="tag">Web Design</span><span class="tag">Creative Projects</span></div></div>
     </div></section>
   </main>
   <footer class="wrap"><span>© <span id="year"></span> ARH — Arash Bazaz</span><a href="#home">Back to top ↑</a></footer>
-  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+    const items = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+        if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); }
+      }), { threshold: 0.14 });
+      items.forEach(item => observer.observe(item));
+    } else { items.forEach(item => item.classList.add('visible')); }
+  </script>
 </body>
 </html>
