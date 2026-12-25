@@ -65,9 +65,16 @@
     @media(max-width:700px){.hero:before{width:76vw;right:-24%;opacity:.65}.hero:after{right:10%;top:18%}}
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
 
+  
+    /* Cursor-following ambient light */
+    .cursor-glow{position:fixed;left:0;top:0;width:340px;height:340px;border-radius:50%;pointer-events:none;z-index:4;opacity:0;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(227,38,54,.16) 0%,rgba(227,38,54,.07) 32%,transparent 70%);filter:blur(5px);transition:opacity .25s ease;will-change:transform}
+    @media (hover:hover) and (pointer:fine){body:hover .cursor-glow{opacity:1}}
+    @media (max-width:700px),(prefers-reduced-motion:reduce){.cursor-glow{display:none!important}}
+
   </style>
 </head>
 <body>
+  <div class="cursor-glow" aria-hidden="true"></div>
   <a class="skip-link" href="#main-content">Skip to content</a>
   <header><nav class="wrap"><a class="brand" href="#home">ARH<span>.</span></a><div class="links"><a href="#about">About</a><a href="#interests">Interests</a></div></nav></header>
   <main id="main-content">
@@ -95,6 +102,26 @@
       }), { threshold: 0.14 });
       items.forEach(item => observer.observe(item));
     } else { items.forEach(item => item.classList.add('visible')); }
+  </script>
+  <script>
+
+    // Soft red light follows the pointer on desktop.
+    const cursorGlow = document.querySelector('.cursor-glow');
+    if (cursorGlow && window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      let pointerX = -500, pointerY = -500, glowX = pointerX, glowY = pointerY;
+      window.addEventListener('pointermove', event => {
+        pointerX = event.clientX;
+        pointerY = event.clientY;
+      }, { passive: true });
+      const followPointer = () => {
+        glowX += (pointerX - glowX) * 0.14;
+        glowY += (pointerY - glowY) * 0.14;
+        cursorGlow.style.transform = `translate3d(${glowX}px,${glowY}px,0) translate(-50%,-50%)`;
+        requestAnimationFrame(followPointer);
+      };
+      followPointer();
+    }
   </script>
 </body>
 </html>
